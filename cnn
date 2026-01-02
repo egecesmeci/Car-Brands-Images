@@ -1,0 +1,186 @@
+import numpy as np
+import matplotlib.pyplot as plt
+from sklearn.metrics import confusion_matrix, ConfusionMatrixDisplay
+
+# Gerçek etiketler
+y_true = np.concatenate([y for x, y in test_ds], axis=0)
+
+# Model tahminleri
+y_pred_probs = model.predict(test_ds)
+y_pred = np.argmax(y_pred_probs, axis=1)
+
+# Confusion matrix
+cm = confusion_matrix(y_true, y_pred)
+
+# Çizdirme
+plt.figure(figsize=(12, 12))
+disp = ConfusionMatrixDisplay(confusion_matrix=cm, display_labels=class_names)
+disp.plot(xticks_rotation=90, cmap='Blues')
+plt.title("Confusion Matrix")
+plt.show()
+
+# Loss grafiği
+plt.figure()
+plt.plot(history.history['loss'], label='Eğitim Kaybı')
+plt.plot(history.history['val_loss'], label='Test Kaybı')
+plt.xlabel('Epoch')
+plt.ylabel('Kayıp (Loss)')
+plt.title('Eğitim ve Test Kayıp Grafiği')
+plt.legend()
+plt.show()
+
+import matplotlib.pyplot as plt
+
+# Accuracy grafiği
+plt.figure()
+plt.plot(history.history['accuracy'], label='Eğitim Doğruluğu')
+plt.plot(history.history['val_accuracy'], label='Test Doğruluğu')
+plt.xlabel('Epoch')
+plt.ylabel('Doğruluk')
+plt.title('Eğitim ve Test Doğruluğu')
+plt.legend()
+plt.show()
+
+random_class = random.choice(class_dirs)
+class_path = os.path.join(dataset_path, random_class)
+
+random_image = random.choice(os.listdir(class_path))
+image_path = os.path.join(class_path, random_image)
+
+img = tf.keras.utils.load_img(
+    image_path,
+    target_size=(224, 224)
+)
+
+img_array = tf.keras.utils.img_to_array(img)
+img_array = tf.expand_dims(img_array, axis=0)
+
+predictions = model.predict(img_array)
+predicted_class = np.argmax(predictions[0])
+predicted_label = train_ds.class_names[predicted_class]
+
+plt.imshow(img)
+plt.axis("off")
+plt.title(f"Gerçek: {random_class} | Tahmin: {predicted_label}")
+plt.show()
+#test
+
+import os
+import random
+import tensorflow as tf
+import matplotlib.pyplot as plt
+import numpy as np
+
+dataset_path = "/kaggle/input/100-images-of-top-50-car-brands/imgs_zip/imgs"
+
+class_dirs = [
+    d for d in os.listdir(dataset_path)
+    if os.path.isdir(os.path.join(dataset_path, d))
+]
+
+print("Toplam marka:", len(class_dirs))
+#toplam marka
+
+test_loss, test_accuracy = model.evaluate(test_ds)
+
+print("Test Loss:", test_loss)
+print("Test Accuracy:", test_accuracy)
+#test değerlendirmesi
+
+epochs = 5
+
+history = model.fit(
+    train_ds,
+    validation_data=test_ds,
+    epochs=epochs
+)
+#epoch
+
+model.compile(
+    optimizer='adam',
+    loss='sparse_categorical_crossentropy',
+    metrics=['accuracy']
+)
+#Eğitim yapılandırması
+
+from tensorflow.keras import layers, models
+#model mimarisi tablosu
+num_classes = 50
+
+model = models.Sequential([
+    layers.Input(shape=(224, 224, 3)),
+    layers.Rescaling(1./255),
+
+    layers.Conv2D(32, (3, 3), activation='relu'),
+    layers.MaxPooling2D(),
+
+    layers.Conv2D(64, (3, 3), activation='relu'),
+    layers.MaxPooling2D(),
+
+    layers.Conv2D(128, (3, 3), activation='relu'),
+    layers.MaxPooling2D(),
+
+    layers.Flatten(),
+    layers.Dense(128, activation='relu'),
+    layers.Dense(num_classes, activation='softmax')
+])
+
+model.summary()
+
+import tensorflow as tf
+
+dataset_path = "/kaggle/input/100-images-of-top-50-car-brands/imgs_zip/imgs"
+
+img_height = 224
+img_width = 224
+batch_size = 32
+
+# Eğitim seti (%80)
+train_ds = tf.keras.utils.image_dataset_from_directory(
+    dataset_path,
+    validation_split=0.2,
+    subset="training",
+    seed=42,
+    image_size=(img_height, img_width),
+    batch_size=batch_size
+)
+
+# Test seti (%20)
+test_ds = tf.keras.utils.image_dataset_from_directory(
+    dataset_path,
+    validation_split=0.2,
+    subset="validation",
+    seed=42,
+    image_size=(img_height, img_width),
+    batch_size=batch_size
+)
+
+print("Eğitim seti batch sayısı:", len(train_ds))
+print("Test seti batch sayısı:", len(test_ds))
+
+import os
+#sınıf ve görsel
+
+dataset_path = "/kaggle/input/100-images-of-top-50-car-brands/imgs_zip/imgs"
+
+class_names = [
+    d for d in os.listdir(dataset_path)
+    if os.path.isdir(os.path.join(dataset_path, d))
+]
+
+class_count = len(class_names)
+
+image_count = 0
+for cls in class_names:
+    cls_path = os.path.join(dataset_path, cls)
+    image_count += len(os.listdir(cls_path))
+
+print("Toplam sınıf sayısı:", class_count)
+print("Toplam görsel sayısı:", image_count)
+
+import kagglehub
+
+# Son versiyonu indir
+path = kagglehub.dataset_download("yamaerenay/100-images-of-top-50-car-brands")
+
+print("Path to dataset files:", path)
